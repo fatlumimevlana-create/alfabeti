@@ -189,6 +189,41 @@
 
     .del-btn:hover {
       background: #b91c1c;
+     
+      .print-btn{
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #e2e8f0;
+      border: 1px solid #94a3b8;
+      border-radius: 9px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .print-btn:hover {
+      background: #cbd5e1;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .card {
+        box-shadow: none;
+        max-width: 100%;
+        padding: 10px;
+      }
+      .lock-btn,
+      .calc-btn,
+      .print-btn,
+      .del-btn {
+        display: none;
+      }
+    
     }
   </style>
 </head>
@@ -221,11 +256,14 @@
 
     <div id="resultBox" class="result-box">
       <div id="resultTitle" class="result-title"></div>
+      <button type="button" id="printBtn" class="print-btn">Printo Faturën</button>
       <div class="line"><span>Ujësjellësi:</span><strong id="waterCostEl">0.00 €</strong></div>
       <div class="line"><span>Kanalizimi:</span><strong id="sewageCostEl">0.00 €</strong></div>
       <div class="line"><span>Shuma Neto:</span><strong id="netCostEl">0.00 €</strong></div>
       <div class="line"><span>TVSH (8%):</span><strong id="vatCostEl">0.00 €</strong></div>
       <div class="total-line"><span>TOTALI PËR T'U PAGUAR:</span><strong id="totalCostEl">0.00 €</strong></div>
+      <button type="button" id="printBtn" class="print-btn">Printo Faturën</button>
+    </div>
     </div>
 
     <h2 class="history-title">Historiku i faturave të paguara</h2>
