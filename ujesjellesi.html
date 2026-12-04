@@ -3,143 +3,192 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Llogaritësi i Faturës së Ujit</title>
+  <title>Fatura e Ujit (KRU Gjakova)</title>
   <style>
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: Arial, sans-serif;
     }
+
     body {
       margin: 0;
       padding: 20px;
-      background: #eef2f7;
-      color: #1f2937;
+      background: #eef2f6;
+      color: #1e293b;
       display: flex;
       justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
     }
+
     .card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: #ffffff;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
+
     h1 {
-      margin: 0 0 20px;
+      margin: 0 0 18px;
+      font-size: 22px;
+      color: #0f172a;
       text-align: center;
-      font-size: 1.5rem;
-      color: #0f3d7c;
-      line-height: 1.3;
     }
-    .field-group {
-      margin-bottom: 16px;
+
+    .field {
+      margin-bottom: 14px;
     }
-    .label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      gap: 8px;
-    }
+
     label {
+      display: block;
+      font-size: 14px;
       font-weight: 600;
-      font-size: 0.95rem;
-      color: #1f2937;
+      margin-bottom: 6px;
+      color: #334155;
     }
-    .lock-btn {
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
       border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f3d7c;
       border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
+      outline: none;
     }
+
+    input[type="number"]:focus,
+    input[type="date"]:focus {
+      border-color: #1d4ed8;
+    }
+
+    input[readonly] {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .lock-btn {
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .lock-btn:hover {
       background: #e2e8f0;
     }
-    input[type="number"] {
-      width: 100%;
-      padding: 12px 14px;
-      font-size: 1.05rem;
-      border: 2px solid #cbd5e1;
-      border-radius: 10px;
-      outline: none;
-      transition: border-color 0.2s, background-color 0.2s;
-    }
-    input[type="number"]:focus {
-      border-color: #1d4ed8;
-    }
-    input[type="number"]:read-only {
-      background: #f1f5f9;
-      color: #334155;
-      border-color: #cbd5e1;
-    }
+
     .hint {
-      font-size: 0.8rem;
+      font-size: 12px;
       color: #64748b;
-      margin-top: 4px;
+      margin-top: 5px;
     }
+
     .calc-btn {
       width: 100%;
-      padding: 13px;
-      font-size: 1rem;
+      padding: 12px;
+      font-size: 16px;
       font-weight: 700;
       color: #ffffff;
-      background: #154c9e;
+      background: #1d4ed8;
       border: none;
-      border-radius: 10px;
+      border-radius: 9px;
       cursor: pointer;
       margin-top: 6px;
     }
+
     .calc-btn:hover {
-      background: #0f3d7c;
+      background: #1e40af;
     }
-    .error {
+
+    .error-box {
+      display: none;
       margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
       background: #fef2f2;
       color: #b91c1c;
       border: 1px solid #fecaca;
-      font-size: 0.9rem;
-      display: none;
+      font-size: 14px;
     }
-    .result {
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 12px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+
+    .result-box {
       display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
     }
+
     .result-title {
+      font-size: 16px;
       font-weight: 700;
-      font-size: 1rem;
-      color: #0f3d7c;
       margin-bottom: 10px;
+      color: #0f172a;
     }
+
     .line {
       display: flex;
       justify-content: space-between;
-      margin: 6px 0;
-      font-size: 0.95rem;
+      margin-bottom: 6px;
+      font-size: 14px;
     }
-    .divider {
-      border: none;
-      border-top: 1px solid #bfdbfe;
-      margin: 10px 0;
-    }
-    .total {
+
+    .total-line {
       display: flex;
       justify-content: space-between;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #0f3d7c;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .history-title {
+      margin: 22px 0 10px;
+      font-size: 17px;
+      color: #0f172a;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .del-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #dc2626;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .del-btn:hover {
+      background: #b91c1c;
     }
   </style>
 </head>
@@ -147,151 +196,170 @@
   <div class="card">
     <h1>Fatura e Ujit (KRU Gjakova)</h1>
 
-    <div class="field-group">
-      <div class="label-row">
-        <label for="prevReading">Kubikazhi i fundit (m³):</label>
-        <button type="button" id="toggleLockBtn" class="lock-btn">Ndrysho</button>
+    <div class="field">
+      <label for="prevInput">Kubikazhi i fundit (m³):</label>
+      <div class="input-row">
+        <input type="number" id="prevInput" step="any" placeholder="p.sh. 4015" />
+        <button type="button" id="lockBtn" class="lock-btn">Kyç</button>
       </div>
-      <input type="number" id="prevReading" step="any" min="0" placeholder="p.sh. 4015" readonly />
-      <div id="lockStatus" class="hint">I kyçur dhe i ruajtur automatikisht.</div>
+      <div id="lockHint" class="hint"></div>
     </div>
 
-    <div class="field-group">
-      <div class="label-row">
-        <label for="currReading">Kubikazhi aktual (m³):</label>
-      </div>
-      <input type="number" id="currReading" step="any" min="0" placeholder="p.sh. 4030" />
+    <div class="field">
+      <label for="currInput">Kubikazhi aktual (m³):</label>
+      <input type="number" id="currInput" step="any" placeholder="p.sh. 4030" />
+    </div>
+
+    <div class="field">
+      <label for="payDate">Data kur paguhet fatura:</label>
+      <input type="date" id="payDate" />
     </div>
 
     <button type="button" id="calcBtn" class="calc-btn">Llogarit Faturën</button>
 
-    <div id="errorBox" class="error"></div>
+    <div id="errorBox" class="error-box"></div>
 
-    <div id="resultBox" class="result">
+    <div id="resultBox" class="result-box">
       <div id="resultTitle" class="result-title"></div>
-      <div class="line"><span>Uji (0.52 €):</span><span id="waterCost"></span></div>
-      <div class="line"><span>Kanalizimi (0.18 €):</span><span id="sewageCost"></span></div>
-      <div class="line"><span>Tarifa fikse:</span><span>1.30 €</span></div>
-      <div class="line"><span>Shuma neto:</span><span id="netCost"></span></div>
-      <div class="line"><span>TVSH (8%):</span><span id="vatCost"></span></div>
-      <hr class="divider" />
-      <div class="total"><span>Totali për pagesë:</span><span id="totalCost"></span></div>
+      <div class="line"><span>Ujësjellësi:</span><strong id="waterCostEl">0.00 €</strong></div>
+      <div class="line"><span>Kanalizimi:</span><strong id="sewageCostEl">0.00 €</strong></div>
+      <div class="line"><span>Shuma Neto:</span><strong id="netCostEl">0.00 €</strong></div>
+      <div class="line"><span>TVSH (8%):</span><strong id="vatCostEl">0.00 €</strong></div>
+      <div class="total-line"><span>TOTALI PËR T'U PAGUAR:</span><strong id="totalCostEl">0.00 €</strong></div>
     </div>
+
+    <h2 class="history-title">Historiku i faturave të paguara</h2>
+    <div id="historyList"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = "kru_gjakova_last_kubik";
+    const STORAGE_KEY = "kru_gjakova_prev_m3_v1";
+    const LOCK_KEY = "kru_gjakova_prev_locked_v1";
+    const HISTORY_KEY = "kru_gjakova_invoices_v1";
 
-    const prevInput = document.getElementById("prevReading");
-    const currInput = document.getElementById("currReading");
-    const toggleLockBtn = document.getElementById("toggleLockBtn");
-    const lockStatus = document.getElementById("lockStatus");
+    const prevInput = document.getElementById("prevInput");
+    const currInput = document.getElementById("currInput");
+    const lockBtn = document.getElementById("lockBtn");
+    const lockHint = document.getElementById("lockHint");
     const calcBtn = document.getElementById("calcBtn");
     const errorBox = document.getElementById("errorBox");
     const resultBox = document.getElementById("resultBox");
-
     const resultTitle = document.getElementById("resultTitle");
-    const waterCostEl = document.getElementById("waterCost");
-    const sewageCostEl = document.getElementById("sewageCost");
-    const netCostEl = document.getElementById("netCost");
-    const vatCostEl = document.getElementById("vatCost");
-    const totalCostEl = document.getElementById("totalCost");
+    const waterCostEl = document.getElementById("waterCostEl");
+    const sewageCostEl = document.getElementById("sewageCostEl");
+    const netCostEl = document.getElementById("netCostEl");
+    const vatCostEl = document.getElementById("vatCostEl");
+    const totalCostEl = document.getElementById("totalCostEl");
+    const payDateInput = document.getElementById("payDate");
+    const historyList = document.getElementById("historyList");
 
-    let isLocked = true;
+    let isLocked = localStorage.getItem(LOCK_KEY) === "true";
+
+    function showError(msg) {
+      if (errorBox) {
+        errorBox.textContent = msg;
+        errorBox.style.display = "block";
+      }
+      if (resultBox) {
+        resultBox.style.display = "none";
+      }
+    }
+
+    function clearError() {
+      if (errorBox) {
+        errorBox.textContent = "";
+        errorBox.style.display = "none";
+      }
+    }
 
     function setLockedState(locked) {
       isLocked = locked;
-      prevInput.readOnly = locked;
-      if (locked) {
-        toggleLockBtn.textContent = "Ndrysho";
-        lockStatus.textContent = prevInput.value
-          ? "I kyçur dhe i ruajtur automatikisht."
-          : "I kyçur. Shtyp 'Ndrysho' për të futur kubikazhin fillestar.";
-      } else {
-        toggleLockBtn.textContent = "Kyç";
-        lockStatus.textContent = "I zhbllokuar: shkruani vlerën dhe shtypni 'Kyç'.";
-        prevInput.focus();
+      localStorage.setItem(LOCK_KEY, String(locked));
+      if (prevInput) prevInput.readOnly = locked;
+      if (lockBtn) lockBtn.textContent = locked ? "Zhblloko" : "Kyç";
+      if (lockHint) {
+        l
+lockHint.textContent = locked
+          ? "I kyçur: shtypni 'Zhblloko' nëse doni ta ndryshoni manualisht."
+          : "I zhbllokuar: shkruani vlerën dhe shtypni 'Kyç'.";
       }
     }
 
-    // Ngarko kubikazhin e ruajtur kur hapet faqja
-    const savedPrev = localStorage.getItem(STORAGE_KEY);
-    if (savedPrev !== null && savedPrev !== "") {
-      prevInput.value = savedPrev;
-      setLockedState(true);
-    } else {
-      // Nëse është hera e parë, e lëmë të hapur që të shkruani kubikazhin e fundit (p.sh. 4015)
-      setLockedState(false);
+    function renderInvoices() {
+      if (!historyList) return;
+      const items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      if (items.length === 0) {
+        historyList.innerHTML = "<p>Nuk ka fatura të regjistruara ende.</p>";
+        return;
+      }
+      historyList.innerHTML = items.map(item => `
+        <div class="history-item">
+          <div><strong>${item.payDate}</strong> — ${item.spentM3} m³ (${item.prevReading}→${item.currReading}) — <strong>${Number(item.totalCost).toFixed(2)} €</strong></div>
+          <button type="button" class="del-btn" onclick="deleteInvoice(${item.id})">Fshi</button>
+        </div>
+      `).join("");
     }
 
-    toggleLockBtn.addEventListener("click", () => {
-      if (!isLocked) {
-        const val = parseFloat(prevInput.value);
-        if (!isNaN(val) && val >= 0) {
-          localStorage.setItem(STORAGE_KEY, String(val));
-        }
-        setLockedState(true);
-      } else {
-        setLockedState(false);
-      }
-    });
-
-    function showError(msg) {
-      errorBox.textContent = msg;
-      errorBox.style.display = "block";
-      resultBox.style.display = "none";
+    function deleteInvoice(id) {
+      const filtered = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]").filter(item => item.id !== id);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(filtered));
+      renderInvoices();
     }
 
     function calculateBill() {
-      errorBox.style.display = "none";
-
-      const prevVal = parseFloat(prevInput.value);
-      const currVal = parseFloat(currInput.value);
-
-      if (isNaN(prevVal) || prevVal < 0) {
-        showError("Ju lutem shkruani një vlerë të vlefshme për kubikazhin e fundit.");
+      clearError();
+      const prev = Number(prevInput?.value);
+      const curr = Number(currInput?.value);
+      if (!prevInput || prevInput.value.trim() === "" || !currInput || currInput.value.trim() === "" || !Number.isFinite(prev) || !Number.isFinite(curr)) {
+        showError("Plotësoni kubikazhin e fundit dhe atë aktual.");
         return;
       }
-
-      if (isNaN(currVal) || currVal < 0) {
-        showError("Ju lutem shkruani një vlerë të vlefshme për kubikazhin aktual.");
+      if (curr < prev) {
+        showError("Kubikazhi aktual nuk mund të jetë më i vogël se ai i fundit.");
         return;
       }
+      const spentM3 = curr - prev;
+      const waterCost = spentM3 * 0.80;
+      const sewageCost = spentM3 * 0.20;
+      const netCost = waterCost + sewageCost + 1.50;
+      const vatCost = netCost * 0.08;
+      const totalCost = netCost + vatCost;
 
-      if (currVal < prevVal) {
-        showError("Kubikazhi aktual nuk mund të jetë më i vogël se kubikazhi i fundit.");
-        return;
+      if (resultTitle) resultTitle.textContent = `Harxhimi: ${spentM3} m³`;
+      if (waterCostEl) waterCostEl.textContent = `${waterCost.toFixed(2)} €`;
+      if (sewageCostEl) sewageCostEl.textContent = `${sewageCost.toFixed(2)} €`;
+      if (netCostEl) netCostEl.textContent = `${netCost.toFixed(2)} €`;
+      if (vatCostEl) vatCostEl.textContent = `${vatCost.toFixed(2)} €`;
+      if (totalCostEl) totalCostEl.textContent = `${totalCost.toFixed(2)} €`;
+      if (resultBox) resultBox.style.display = "block";
+
+      const payDate = payDateInput?.value || new Date().toISOString().slice(0, 10);
+      const items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      items.unshift({ id: Date.now(), payDate, spentM3, prevReading: prev, currReading: curr, totalCost: totalCost.toFixed(2) });
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+
+      if (prevInput) {
+        prevInput.value = String(curr);
+        localStorage.setItem(STORAGE_KEY, String(curr));
       }
-
-      const spentM3 = currVal - prevVal;
-      const water = spentM3 * 0.52;
-      const sewage = spentM3 * 0.18;
-      const fixedFee = 1.30;
-      const net = water + sewage + fixedFee;
-      const vat = net * 0.08;
-      const total = net + vat;
-
-      resultTitle.textContent = `Për ${spentM3} kubikë (${prevVal} → ${currVal}):`;
-      waterCostEl.textContent = `${water.toFixed(2)} €`;
-      sewageCostEl.textContent = `${sewage.toFixed(2)} €`;
-      netCostEl.textContent = `${net.toFixed(2)} €`;
-      vatCostEl.textContent = `${vat.toFixed(2)} €`;
-      totalCostEl.textContent = `${total.toFixed(2)} €`;
-      resultBox.style.display = "block";
-
-      // Përditëso kubikazhin e fundit me vlerën aktuale për muajin e ardhshëm
-      localStorage.setItem(STORAGE_KEY, String(currVal));
-      prevInput.value = String(currVal);
-      currInput.value = "";
-      setLockedState(true);
+      if (currInput) currInput.value = "";
+      renderInvoices();
     }
 
-    calcBtn.addEventListener("click", calculateBill);
-    currInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        calculateBill();
-      }
-    });
+    if (lockBtn) {
+      lockBtn.addEventListener("click", () => {
+        if (!isLocked && prevInput) localStorage.setItem(STORAGE_KEY, prevInput.value);
+        setLockedState(!isLocked);
+      });
+    }
+    if (calcBtn) calcBtn.addEventListener("click", calculateBill);
+
+    const savedPrev = localStorage.getItem(STORAGE_KEY);
+    if (prevInput && savedPrev !== null && savedPrev !== "") prevInput.value = savedPrev;
+    if (payDateInput && !payDateInput.value) payDateInput.value = new Date().toISOString().slice(0, 10);
+
+    setLockedState(isLocked);
+    renderInvoices();
   </script>
 </body>
 </html>
