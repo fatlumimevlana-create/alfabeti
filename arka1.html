@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arka me Llogari & Historik</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; padding: 14px; background: #f3f5f4; color: #1f2924; }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 12px; color: #1b5e20; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    label { display: block; font-size: 13px; font-weight: bold; margin: 8px 0 4px; }
+    input { width: 100%; padding: 9px; border: 1px solid #cbd5cf; border-radius: 6px; font-size: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    button { flex: 1; padding: 11px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .btn-add { background: #2e7d32; color: #fff; }
+    .btn-close { background: #c62828; color: #fff; }
+    .btn-clear-hist { background: #455a64; color: #fff; padding: 7px 10px; font-size: 12px; flex: 0 0 auto; }
+    .status-msg { margin-top: 8px; font-size: 13px; font-weight: bold; color: #b71c1c; min-height: 18px; }
+    .total-box { font-size: 17px; font-weight: bold; color: #1b5e20; text-align: center; padding: 8px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8e4; padding: 8px 6px; text-align: center; }
+    th { background: #e8f5e9; color: #1b5e20; }
+    canvas { width: 100%; height: 230px; display: block; }
+    .hist-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .hist-item {
+      border: 1px solid #e0e6e2;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fafcfb;
+      font-size: 13px;
+    }
+    .hist-top { display: flex; justify-content: space-between; font-weight: bold; color: #1b5e20; }
+    .hist-meta { font-size: 12px; color: #5c6b63; margin-top: 3px; }
+    .hist-items { font-size: 12px; color: #2b3832; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Arka — Blerje me Llogari</h1>
+
+    <div class="card">
+      <label>Emri i Llogarisë / Klientit:</label>
+      <input list="listaLlogarive" id="llogariaInput" placeholder="p.sh. fatlumi" oninput="rifresko()" />
+      <datalist id="listaLlogarive"></datalist>
+
+      <label>Artikulli / Sendi:</label>
+      <input type="text" id="artikulliInput" placeholder="p.sh. sheqer" />
+
+      <div class="grid-2">
+        <div>
+          <label>Sasia:</label>
+          <input type="text" id="sasiaInput" placeholder="p.sh. 5 ose 5 kg" />
+        </div>
+        <div>
+          <label>Çmimi (€):</label>
+          <input type="text" id="cmimiInput" placeholder="p.sh. 3.5" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-add" onclick="shtoBlerje()">Shto në Llogari</button>
+        <button type="button" class="btn-close" onclick="mbyllLlogarine()">Mbyll / Paguaj Llogarinë</button>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="total-box" id="totaliTekst">Totali i llogarisë: 0.00 €</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Artikulli</th>
+            <th>Sasia</th>
+            <th>Çmimi</th>
+            <th>Totali</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <label style="margin-top:0;">Grafiku sipas Llogarive (€):</label>
+      <canvas id="grafikuCanvas" width="660" height="230"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="hist-header">
+        <label style="margin:0;">Historiku i Llogarive të Mbyllura:</label>
+        <button type="button" class="btn-clear-hist" onclick="pastroHistorikun()">Pastro Historikun</button>
+      </div>
+      <div id="listaHistorikut"></div>
+    </div>
+  </div>
+
+  <script>
+    var llogarite = {};
+    var historiku = [];
+
+    try {
+      var r1 = window.localStorage.getItem("arka_v4");
+      if (r1) llogarite = JSON.parse(r1);
+      var r2 = window.localStorage.getItem("arka_hist_v2");
+      if (r2) historiku = JSON.parse(r2);
+    } catch (e) {}
+
+    function ruaj() {
+      try {
+        window.localStorage.setItem("arka_v4", JSON.stringify(llogarite));
+        window.localStorage.setItem("arka_hist_v2", JSON.stringify(historiku));
+      } catch (e) {}
+    }
+
+    function vendosMesazh(tekst, eshteGabim) {
+      var el = document.getElementById("statusMsg");
+      el.style.color = eshteGabim ? "#b71c1c" : "#1b5e20";
+      el.textContent = tekst || "";
+    }
+
+    function nxjerrNumrin(teksti) {
+      var p = (teksti || "").trim().replace(",", ".");
+      var m = p.match(/-?\d+(\.\d+)?/);
+      return m ? parseFloat(m[0]) : NaN;
+    }
+
+    function shtoBlerje() {
+      var llogaria = document.getElementById("llogariaInput").value.trim();
+      var artikulli = document.getElementById("artikulliInput").value.trim();
+      var sasiaRaw = document.getElementById("sasiaInput").value.trim();
+      var cmimiRaw = document.getElementById("cmimiInput").value.trim();
+
+      var sasia = nxjerrNumrin(sasiaRaw);
+      var cmimi = nxjerrNumrin(cmimiRaw);
+
+      if (!llogaria) {
+        vendosMesazh("Shkruani emrin e llogarisë / klientit.", true);
+        return;
+      }
+      if (!artikulli) {
+        vendosMesazh("Shkruani emrin e artikullit.", true);
+        return;
+      }
+      if (isNaN(sasia) || sasia <= 0) {
+        vendosMesazh("Shkruani sasinë si numër (p.sh. 5 ose 5 kg).", true);
+        return;
+      }
+      if (isNaN(cmimi) || cmimi < 0) {
+        vendosMesazh("Shkruani çmimin si numër (p.sh. 3.5).", true);
+        return;
+      }
+
+      var totali = Math.round(sasia * cmimi * 100) / 100;
+      if (!llogarite[llogaria]) llogarite[llogaria] = [];
+      llogarite[llogaria].push({
+        artikulli: artikulli,
+        sasiaAfati: sasiaRaw,
+        cmimi: cmimi,
+        totali: totali
+      });
+
+      ruaj();
+      document.getElementById("artikulliInput").value = "";
+      document.getElementById("sasiaInput").value = "";
+      document.getElementById("cmimiInput").value = "";
+      vendosMesazh("U shtua: " + artikulli + " (" + totali.toFixed(2) + " €)", false);
+      rifresko();
+    }
+
+    function mbyllLlogarine() {
+      var llogaria = document.getElementById("llogariaInput").value.trim();
+      if (!llogaria || !llogarite[llogaria]) {
+        vendosMesazh("Zgjidhni ose shkruani një llogari ekzistuese për ta mbyllur.", true);
+        return;
+      }
+
+      var lista = llogarite[llogaria];
+      var shuma = 0;
+      var pershkrimiArtikujve = [];
+      for (var i = 0; i < lista.length; i++) {
+        shuma += lista[i].totali;
+        pershkrimiArtikujve.push(
+          lista[i].artikulli + " (" + lista[i].sasiaAfati + " x " + lista[i].cmimi.toFixed(2) + "€)"
+        );
+      }
+      shuma = Math.round(shuma * 100) / 100;
+
+      historiku.unshift({
+        llogaria: llogaria,
+        totali: shuma,
+        dataOra: new Date().toLocaleString("sq-AL"),
+        artikujt: pershkrimiArtikujve.join(", ")
+      });
+
+      delete llogarite[llogaria];
+      ruaj();
+      document.getElementById("llogariaInput").value = "";
+      vendosMesazh("Llogaria '" + llogaria + "' (" + shuma.toFixed(2) + " €) u ruajt në historik.", false);
+      rifresko();
+    }
+
+    function pastroHistorikun() {
+      if (historiku.length === 0) return;
+      historiku = [];
+      ruaj();
+      vendosMesazh("Historiku u pastrua.", false);
+      rifreskoHistorikun();
+    }
+
+    function rifreskoHistorikun() {
+      var box = document.getElementById("listaHistorikut");
+      if (historiku.length === 0) {
+        box.innerHTML = "<div class='hist-meta'>Nuk ka ende llogari të mbyllura në historik.</div>";
+        return;
+      }
+
+      var html = "";
+      for (var i = 0; i < historiku.length; i++) {
+        var h = historiku[i];
+        html +=
+          "<div class='hist-item'>" +
+            "<div class='hist-top'><span>" + h.llogaria + "</span><span>" + Number(h.totali).toFixed(2) + " €</span></div>" +
+            "<div class='hist-meta'>Mbyllur më: " + h.dataOra + "</div>" +
+            "<div class='hist-items'>Artikujt: " + (h.artikujt || "—") + "</div>" +
+          "</div>";
+      }
+      box.innerHTML = html;
+    }
+
+    function rifresko() {
+      var dl = document.getElementById("listaLlogarive");
+      dl.innerHTML = "";
+      for (var k in llogarite) {
+        var opt = document.createElement("option");
+        opt.value = k;
+        dl.appendChild(opt);
+      }
+
+      var akt = document.getElementById("llogariaInput").value.trim();
+      var lista = llogarite[akt] || [];
+      var tbody = document.getElementById("tabelaBody");
+      tbody.innerHTML = "";
+      var shuma = 0;
+
+      for (var i = 0; i < lista.length; i++) {
+        var it = lista[i];
+        shuma += it.totali;
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + it.artikulli + "</td>" +
+          "<td>" + it.sasiaAfati + "</td>" +
+          "<td>" + it.cmimi.toFixed(2) + " €</td>" +
+          "<td>" + it.totali.toFixed(2) + " €</td>";
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("totaliTekst").textContent =
+        "Totali i llogarisë (" + (akt || "—") + "): " + shuma.toFixed(2) + " €";
+      vizatoGrafik();
+      rifreskoHistorikun();
+    }
+
+    function vizatoGrafik() {
+      var canvas = document.getElementById("grafikuCanvas");
+      var ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      var emrat = [];
+      var vlerat = [];
+      for (var emer in llogarite) {
+        var s = 0;
+        for (var j = 0; j < llogarite[emer].length; j++) {
+          s += llogarite[emer][j].totali;
+        }
+        if (s > 0) {
+          emrat.push(emer);
+          vlerat.push(Math.round(s * 100) / 100);
+        }
+      }
+
+      if (emrat.length === 0) {
+        ctx.fillStyle = "#5c6b63";
+        ctx.font = "14px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Grafiku shfaqet kur regjistroni blerje", canvas.width / 2, canvas.height / 2);
+        return;
+      }
+
+      var maxV = Math.max.apply(null, vlerat);
+      var padL = 40, padR = 20, padT = 26, padB = 40;
+      var w = canvas.width - padL - padR;
+      var h = canvas.height - padT - padB;
+
+      ctx.strokeStyle = "#90a49a";
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + h);
+      ctx.lineTo(padL + w, padT + h);
+      ctx.stroke();
+
+      var step = w / emrat.length;
+      var barW = Math.min(60, step * 0.55);
+
+      for (var i = 0; i < emrat.length; i++) {
+        var bh = (vlerat[i] / maxV) * (h - 10);
+        var x = padL + i * step + (step - barW) / 2;
+        var y = padT + h - bh;
+
+        ctx.fillStyle = "#2e7d32";
+        ctx.fillRect(x, y, barW, bh);
+
+        ctx.fillStyle = "#1f2924";
+        ctx.font = "bold 12px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(vlerat[i].toFixed(2) + "€", x + barW / 2, y - 6);
+        ctx.font = "12px Arial";
+        ctx.fillText(emrat[i].slice(0, 12), x + barW / 2, padT + h + 16);
+      }
+    }
+
+    rifresko();
+  </script>
+</body>
+</html>
