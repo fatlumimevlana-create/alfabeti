@@ -1,120 +1,244 @@
-import tkinter as tk
-from tkinter import messagebox
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulatori i Mesatares - Dëftesa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f9;
+      color: #222;
+      padding-bottom: 190px;
+    }
+    .header {
+      background: #1976d2;
+      color: #fff;
+      padding: 14px 12px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #e3f2fd;
+    }
+    .container {
+      max-width: 520px;
+      margin: 12px auto;
+      padding: 0 10px;
+    }
+    .table-head {
+      display: grid;
+      grid-template-columns: 1fr 68px 68px;
+      gap: 6px;
+      font-weight: bold;
+      font-size: 13px;
+      color: #1976d2;
+      padding: 6px 4px;
+      align-items: center;
+    }
+    .table-head span:first-child {
+      color: #333;
+    }
+    .table-head span:not(:first-child) {
+      text-align: center;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 68px 68px;
+      gap: 6px;
+      align-items: center;
+      background: #fff;
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      border: 1px solid #e0e4e8;
+    }
+    .lenda-name {
+      font-size: 14px;
+      color: #222;
+      word-break: break-word;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 7px 4px;
+      text-align: center;
+      font-size: 14px;
+      border: 1px solid #90a4ae;
+      border-radius: 5px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #1976d2;
+      box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.15);
+    }
+    .bottom-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      border-top: 2px solid #cfd8dc;
+      padding: 10px 12px;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+    }
+    .bottom-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-calc {
+      flex: 1;
+      background: #2e7d32;
+    }
+    .btn-calc:active {
+      background: #1b5e20;
+    }
+    .btn-clear {
+      background: #546e7a;
+      padding: 10px 14px;
+    }
+    .btn-clear:active {
+      background: #37474f;
+    }
+    .result-box {
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1.45;
+      color: #333;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Kalkulatori i Notave &amp; Mesatares</h1>
+    <p>Plotësoni notat nga 1 deri në 5 (p.sh. 4 ose 4,5)</p>
+  </div>
 
-def llogarit_mesataren():
-    try:
-        notat_pjesa_1 = []
-        notat_pjesa_2 = []
-        
-        ka_pjesen_2 = False
-        
-        for i in range(len(lendet)):
-            # Kontrollojmë Pjesën e I (është e detyrueshme për vitin e parë)
-            val1 = entries_p1[i].get().strip()
-            if not val1:
-                messagebox.showerror("Gabim", f"Ju lutem plotësoni notën e Pjesës I për lëndën '{lendet[i]}'!")
-                return
-            n1 = float(val1)
-            if not (1 <= n1 <= 5):
-                messagebox.showerror("Gabim", f"Nota te Pjesa I për '{lendet[i]}' duhet të jetë nga 1 deri në 5!")
-                return
-            notat_pjesa_1.append(n1)
-            
-            # Kontrollojmë Pjesën e II (është opsionale / nëse lihet bosh pranohet)
-            val2 = entries_p2[i].get().strip()
-            if val2:
-                n2 = float(val2)
-                if not (1 <= n2 <= 5):
-                    messagebox.showerror("Gabim", f"Nota te Pjesa II për '{lendet[i]}' duhet të jetë nga 1 deri në 5!")
-                    return
-                notat_pjesa_2.append(n2)
-                
-        # Kontrollojmë nëse e gjithë Pjesa e II është e plotësuar
-        if len(notat_pjesa_2) == len(lendet):
-            ka_pjesen_2 = True
+  <div class="container">
+    <div class="table-head">
+      <span>Lënda</span>
+      <span>Pjesa I</span>
+      <span>Pjesa II</span>
+    </div>
+    <div id="lendet-list"></div>
+  </div>
 
-        # Llogaritjet
-        mes_p1 = sum(notat_pjesa_1) / len(lendet)
-        
-        teksti_rezultati = f"Mesatarja Pjesa I: {mes_p1:.2f}\n"
-        
-        if ka_pjesen_2:
-            mes_p2 = sum(notat_pjesa_2) / len(lendet)
-            mes_vjetore = (mes_p1 + mes_p2) / 2
-            teksti_rezultati += f"Mesatarja Pjesa II: {mes_p2:.2f}\nMesatarja Përgjithshme: {mes_vjetore:.2f}"
-        else:
-            teksti_rezultati += "Mesatarja Pjesa II: (E pambushur)\nMesatarja Përgjithshme: (Viti i I - Vetëm Pjesa I)"
+  <div class="bottom-panel">
+    <div class="bottom-inner">
+      <div class="btn-group">
+        <button class="btn-calc" onclick="llogaritMesataren()">Llogarit Mesataren</button>
+        <button class="btn-clear" onclick="pastroFushat()">Pastro</button>
+      </div>
+      <div id="rezultati" class="result-box">Mesatarja Pjesa I: -
+Mesatarja Pjesa II: -
+Mesatarja Përgjithshme: -</div>
+    </div>
+  </div>
 
-        rezultat_label.config(text=teksti_rezultati, fg="#2e7d32")
-        
-    except ValueError:
-        messagebox.showerror("Gabim", "Ju lutem kontrolloni që të gjitha fushat e plotësuara të kenë vetëm numra nga 1 deri në 5!")
+  <script>
+    const lendet = [
+      "Gjuhë shqipe", "Gjuhë angleze", "Gjuhë gjermane", "Art muzikor",
+      "Art figurativ", "Matematikë", "Fizikë", "Kimi", "Biologji",
+      "Histori", "Gjeografi", "Ed. qytetare", "Ed. fizike", "TIK", "Mësim zgjedhor"
+    ];
 
-# Krijimi i dritares kryesore me dizajnin e bukur
-root = tk.Tk()
-root.title("Kalkulatori i Mesatares - Dëftesa")
-root.geometry("480x650")
-root.config(bg="#f4f6f9")
+    const listContainer = document.getElementById("lendet-list");
 
-lendet = [
-    "Gjuhë shqipe", "Gjuhë angleze", "Gjuhë gjermane", "Art muzikor", 
-    "Art figurativ", "Matematikë", "Fizikë", "Kimi", "Biologji", 
-    "Histori", "Gjeografi", "Ed,qytetare", "Ed,fizike", "TIK", "Mësim zgjedhor"
-]
+    lendet.forEach((lenda, idx) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `
+        <div class="lenda-name">${lenda}</div>
+        <input type="text" inputmode="decimal" id="p1_${idx}" placeholder="1-5" />
+        <input type="text" inputmode="decimal" id="p2_${idx}" placeholder="1-5" />
+      `;
+      listContainer.appendChild(row);
+    });
 
-header_frame = tk.Frame(root, bg="#1976d2", pady=10)
-header_frame.pack(fill=tk.X)
+    function llogaritMesataren() {
+      const notatP1 = [];
+      const notatP2 = [];
+      const rezEl = document.getElementById("rezultati");
 
-title_lbl = tk.Label(header_frame, text="Kalkulatori i Notave & Mesatares", font=("Arial", 14, "bold"), fg="white", bg="#1976d2")
-title_lbl.pack()
+      for (let i = 0; i < lendet.length; i++) {
+        const raw1 = document.getElementById(`p1_${i}`).value.trim().replace(",", ".");
+        if (!raw1) {
+          alert(`Ju lutem plotësoni notën e Pjesës I për lëndën '${lendet[i]}'!`);
+          return;
+        }
+        const n1 = Number(raw1);
+        if (Number.isNaN(n1) || n1 < 1 || n1 > 5) {
+          alert(`Nota te Pjesa I për '${lendet[i]}' duhet të jetë numër nga 1 deri në 5!`);
+          return;
+        }
+        notatP1.push(n1);
 
-sub_title_lbl = tk.Label(header_frame, text="Plotësoni notat nga 1 deri në 5", font=("Arial", 10), fg="#e3f2fd", bg="#1976d2")
-sub_title_lbl.pack()
+        const raw2 = document.getElementById(`p2_${i}`).value.trim().replace(",", ".");
+        if (raw2) {
+          const n2 = Number(raw2);
+          if (Number.isNaN(n2) || n2 < 1 || n2 > 5) {
+            alert(`Nota te Pjesa II për '${lendet[i]}' duhet të jetë numër nga 1 deri në 5!`);
+            return;
+          }
+          notatP2.push(n2);
+        }
+      }
 
-container = tk.Frame(root, bg="#f4f6f9")
-container.pack(fill=tk.BOTH, expand=True, padx=15, pady=10)
+      const mesP1 = notatP1.reduce((a, b) => a + b, 0) / lendet.length;
+      let teksti = `Mesatarja Pjesa I: ${mesP1.toFixed(2)}\n`;
 
-canvas = tk.Canvas(container, bg="#f4f6f9", highlightthickness=0)
-scrollbar = tk.Scrollbar(container, orient="vertical", command=canvas.yview)
-scrollable_frame = tk.Frame(canvas, bg="#f4f6f9")
+      if (notatP2.length === lendet.length) {
+        const mesP2 = notatP2.reduce((a, b) => a + b, 0) / lendet.length;
+        const mesVjetore = (mesP1 + mesP2) / 2;
+        teksti += `Mesatarja Pjesa II: ${mesP2.toFixed(2)}\nMesatarja Përgjithshme: ${mesVjetore.toFixed(2)}`;
+      } else if (notatP2.length > 0) {
+        const mesP2Pjesshme = notatP2.reduce((a, b) => a + b, 0) / notatP2.length;
+        teksti += `Mesatarja Pjesa II (pjesërisht - ${notatP2.length}/${lendet.length}): ${mesP2Pjesshme.toFixed(2)}\nMesatarja Përgjithshme: (Plotësoni të gjitha notat e Pjesës II)`;
+      } else {
+        teksti += `Mesatarja Pjesa II: (E pambushur)\nMesatarja Përgjithshme: (Plotësoni Pjesën II)`;
+      }
 
-scrollable_frame.bind(
-    "<Configure>",
-    lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
-)
+      rezEl.textContent = teksti;
+      rezEl.style.color = "#2e7d32";
+    }
 
-canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
-canvas.configure(yscrollcommand=scrollbar.set)
-
-tk.Label(scrollable_frame, text="Lënda", font=("Arial", 10, "bold"), width=16, anchor="w", bg="#f4f6f9", fg="#333").grid(row=0, column=0, padx=5, pady=8)
-tk.Label(scrollable_frame, text="Pjesa I", font=("Arial", 10, "bold"), width=7, bg="#f4f6f9", fg="#1976d2").grid(row=0, column=1, padx=5, pady=8)
-tk.Label(scrollable_frame, text="Pjesa II", font=("Arial", 10, "bold"), width=7, bg="#f4f6f9", fg="#1976d2").grid(row=0, column=2, padx=5, pady=8)
-
-entries_p1 = []
-entries_p2 = []
-
-for i, lenda in enumerate(lendet):
-    lbl = tk.Label(scrollable_frame, text=lenda, anchor="w", width=16, font=("Arial", 10), bg="#f4f6f9", fg="#222")
-    lbl.grid(row=i+1, column=0, padx=5, pady=4, sticky="w")
-    
-    e1 = tk.Entry(scrollable_frame, width=7, justify="center", font=("Arial", 10), relief="solid", bd=1)
-    e1.grid(row=i+1, column=1, padx=5, pady=4, ipady=3)
-    entries_p1.append(e1)
-    
-    e2 = tk.Entry(scrollable_frame, width=7, justify="center", font=("Arial", 10), relief="solid", bd=1)
-    e2.grid(row=i+1, column=2, padx=5, pady=4, ipady=3)
-    entries_p2.append(e2)
-
-canvas.pack(side="left", fill="both", expand=True)
-scrollbar.pack(side="right", fill="y")
-
-bottom_frame = tk.Frame(root, bg="#ffffff", bd=1, relief="solid", padx=10, pady=10)
-bottom_frame.pack(fill=tk.X, padx=15, pady=15)
-
-btn_llogarit = tk.Button(bottom_frame, text="Llogarit Mesataren", bg="#2e7d32", fg="white", font=("Arial", 11, "bold"), relief="flat", padx=10, pady=8, command=llogarit_mesataren)
-btn_llogarit.pack(fill=tk.X, pady=5)
-
-rezultat_label = tk.Label(bottom_frame, text="Mesatarja Pjesa I: - \nMesatarja Pjesa II: - \nMesatarja Përgjithshme: -", font=("Arial", 10, "bold"), bg="#ffffff", fg="#333", justify="left")
-rezultat_label.pack(pady=5, anchor="w")
-
-root.mainloop()
+    function pastroFushat() {
+      for (let i = 0; i < lendet.length; i++) {
+        document.getElementById(`p1_${i}`).value = "";
+        document.getElementById(`p2_${i}`).value = "";
+      }
+      const rezEl = document.getElementById("rezultati");
+      rezEl.textContent = "Mesatarja Pjesa I: -\nMesatarja Pjesa II: -\nMesatarja Përgjithshme: -";
+      rezEl.style.color = "#333333";
+      document.getElementById("p1_0").focus();
+    }
+  </script>
+</body>
+</html>
