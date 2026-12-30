@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arka</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+      color: #1f2937;
+    }
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin-top: 0;
+      color: #1f3a52;
+    }
+    .forma {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 15px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+    button {
+      background: #1f3a52;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button.sekondar {
+      background: #475569;
+    }
+    button.fshi {
+      background: #b91c1c;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #e2e8f0;
+    }
+    .fundi {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .veprime {
+      display: flex;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .forma {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Arka</h1>
+
+    <div class="forma">
+      <input id="emri" type="text" placeholder="Artikulli (p.sh. Bukë)">
+      <input id="cmimi" type="number" step="0.01" min="0" placeholder="Çmimi (€)">
+      <input id="sasia" type="number" min="1" value="1" placeholder="Sasia">
+      <button onclick="shtoArtikull()">Shto</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Artikulli</th>
+          <th>Çmimi</th>
+          <th>Sasia</th>
+          <th>Nëntotali</th>
+          <th>Veprim</th>
+        </tr>
+      </thead>
+      <tbody id="trupi"></tbody>
+    </table>
+
+    <div class="fundi">
+      <div>Totali: <span id="totali">0.00</span> €</div>
+      <div class="veprime">
+        <button class="sekondar" onclick="shkarkoFature()">Faturë .txt</button>
+        <button class="fshi" onclick="pastroArken()">Pastro arkën</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CELESI = "arka_artikuj_v1";
+    let artikuj = JSON.parse(localStorage.getItem(CELESI) || "[]");
+
+    function ruajDheShfaq() {
+      localStorage.setItem(CELESI, JSON.stringify(artikuj));
+      const trupi = document.getElementById("trupi");
+      trupi.innerHTML = "";
+      let total = 0;
+
+      artikuj.forEach((item, i) => {
+        const nentotal = item.cmimi * item.sasia;
+        total += nentotal;
+        trupi.innerHTML += `
+          <tr>
+            <td>${item.emri}</td>
+            <td>${item.cmimi.toFixed(2)} €</td>
+            <td>${item.sasia}</td>
+            <td>${nentotal.toFixed(2)} €</td>
+            <td><button class="fshi" onclick="fshiArtikull(${i})">X</button></td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("totali").textContent = total.toFixed(2);
+    }
+
+    function shtoArtikull() {
+      const emri = document.getElementById("emri").value.trim();
+      const cmimi = parseFloat(document.getElementById("cmimi").value);
+      const sasia = parseInt(document.getElementById("sasia").value, 10);
+
+      if (!emri || isNaN(cmimi) || cmimi < 0 || isNaN(sasia) || sasia < 1) {
+        alert("Plotëso artikullin, çmimin dhe sasinë.");
+        return;
+      }
+
+      artikuj.push({ emri, cmimi, sasia });
+      document.getElementById("emri").value = "";
+      document.getElementById("cmimi").value = "";
+      document.getElementById("sasia").value = "1";
+      document.getElementById("emri").focus();
+      ruajDheShfaq();
+    }
+
+    function fshiArtikull(index) {
+      artikuj.splice(index, 1);
+      ruajDheShfaq();
+    }
+
+    function pastroArken() {
+      if (!artikuj.length) return;
+      if (confirm("A je i sigurt që do ta pastrosh arkën?")) {
+        artikuj = [];
+        ruajDheShfaq();
+      }
+    }
+
+    function shkarkoFature() {
+      if (!artikuj.length) {
+        alert("Arka është bosh.");
+        return;
+      }
+      let tekst = "FATURA - ARKA\n-------------------------\n";
+      let total = 0;
+      artikuj.forEach(item => {
+        const n = item.cmimi * item.sasia;
+        total += n;
+        tekst += `${item.emri} | ${item.sasia} x ${item.cmimi.toFixed(2)} € = ${n.toFixed(2)} €\n`;
+      });
+      tekst += `-------------------------\nTOTALI: ${total.toFixed(2)} €\n`;
+
+      const blob = new Blob([tekst], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "fatura_arka.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    ruajDheShfaq();
+  </script>
+</body>
+</html>
