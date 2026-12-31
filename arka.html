@@ -17,10 +17,10 @@
       background: #fff;
       border-radius: 10px;
       padding: 18px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }
-    h1 { margin: 0 0 14px; font-size: 26px; }
-    .row {
+    h1 { margin: 0 0 14px; font-size: 24px; }
+    form {
       display: grid;
       grid-template-columns: 2fr 1fr 1fr auto;
       gap: 8px;
@@ -33,53 +33,42 @@
       border: 1px solid #cbd5e1;
     }
     button {
-      cursor: pointer;
-      border: none;
       background: #1d4ed8;
       color: #fff;
+      border: none;
+      cursor: pointer;
       font-weight: 600;
     }
     button.secondary { background: #334155; }
-    button.danger { background: #dc2626; padding: 6px 10px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-    }
+    button.danger { background: #b91c1c; padding: 6px 10px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th, td {
       text-align: left;
       padding: 10px 8px;
       border-bottom: 1px solid #e2e8f0;
     }
-    .total-bar {
+    .footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-top: 14px;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 16px;
     }
     .total { font-size: 20px; font-weight: 700; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .status {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #475569;
-    }
+    .status { font-size: 13px; color: #475569; margin-top: 6px; }
     @media (max-width: 600px) {
-      .row { grid-template-columns: 1fr 1fr; }
-      .row button { grid-column: 1 / -1; }
+      form { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>Arka</h1>
-
-    <form class="row" id="addForm">
+    <form id="addForm">
       <input id="itemName" type="text" placeholder="Artikulli (p.sh. buke)" required />
-      <input id="itemPrice" type="number" step="0.01" min="0" placeholder="Çmimi (€)" required />
-      <input id="itemQty" type="number" step="1" min="1" value="1" required />
+      <input id="itemPrice" type="text" inputmode="decimal" placeholder="Çmimi (€)" required />
+      <input id="itemQty" type="number" min="1" step="1" value="1" required />
       <button type="submit">Shto</button>
     </form>
 
@@ -96,80 +85,75 @@
       <tbody id="itemsBody"></tbody>
     </table>
 
-    <div class="total-bar">
-      <div class="total" id="totalText">Totali: 0.00 €</div>
-      <div class="actions">
-        <button type="button" id="exportTxtBtn">Faturë .txt</button>
-        <button type="button" class="secondary" id="clearBtn">Pastro arkën</button>
+    <div class="footer">
+      <div class="total">Totali: <span id="totalVal">0.00</span> €</div>
+      <div>
+        <button id="exportBtn" class="secondary" type="button">Faturë .txt</button>
+        <button id="clearBtn" class="danger" type="button">Pastro arkën</button>
       </div>
     </div>
-
-    <div class="status" id="statusText">Ruajtja lokale: gati</div>
+    <div id="statusText" class="status">Ruajtja lokale: gati</div>
   </div>
 
   <script>
     const STORAGE_KEY = "arka_items_v1";
-    let items = [];
-    let storageAvailable = true;
-
-    const form = document.getElementById("addForm");
-    const nameInput = document.getElementById("itemName");
-    const priceInput = document.getElementById("itemPrice");
-    const qtyInput = document.getElementById("itemQty");
-    const tbody = document.getElementById("itemsBody");
-    const totalText = document.getElementById("totalText");
-    const exportTxtBtn = document.getElementById("exportTxtBtn");
-    const clearBtn = document.getElementById("clearBtn");
+    const addForm = document.getElementById("addForm");
+    const itemName = document.getElementById("itemName");
+    const itemPrice = document.getElementById("itemPrice");
+    const itemQty = document.getElementById("itemQty");
+    const itemsBody = document.getElementById("itemsBody");
+    const totalVal = document.getElementById("totalVal");
     const statusText = document.getElementById("statusText");
+    const exportBtn = document.getElementById("exportBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let items = loadItems();
 
     function loadItems() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) items = parsed;
-        }
-        statusText.textContent = "Ruajtja lokale aktive (offline).";
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch (err) {
-        storageAvailable = false;
-        statusText.textContent = "Kujdes: localStorage po bllokohet në këtë pamje; përdorni Faturë .txt.";
+        statusText.textContent = "Gabim gjatë leximit lokal.";
+        return [];
       }
     }
 
     function saveItems() {
-      if (!storageAvailable) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        statusText.textContent = "Ruajtja lokale aktive (offline).";
       } catch (err) {
-        storageAvailable = false;
-        statusText.textContent = "Nuk u ruajt në memorie (hapësira e kufizuar).";
+        statusText.textContent = "Nuk u ruajt në localStorage.";
       }
     }
 
-    function formatEur(n) {
-      return Number(n).toFixed(2) + " €";
+    function parsePrice(val) {
+      const normalized = String(val || "").replace(",", ".").trim();
+      const num = Number(normalized);
+      return Number.isFinite(num) && num >= 0 ? num : NaN;
     }
 
     function render() {
-      tbody.innerHTML = "";
+      itemsBody.innerHTML = "";
       let total = 0;
 
-      items.forEach((item, idx) => {
-        const subtotal = Number(item.price) * Number(item.qty);
-        total += subtotal;
-
+      items.forEach((it, idx) => {
+        const sub = it.price * it.qty;
+        total += sub;
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${escapeHtml(item.name)}</td>
-          <td>${formatEur(item.price)}</td>
-          <td>${item.qty}</td>
-          <td>${formatEur(subtotal)}</td>
-          <td><button type="button" class="danger" data-idx="${idx}">X</button></td>
+          <td>${escapeHtml(it.name)}</td>
+          <td>${it.price.toFixed(2)} €</td>
+          <td>${it.qty}</td>
+          <td>${sub.toFixed(2)} €</td>
+          <td><button class="danger" type="button" data-idx="${idx}">Fshi</button></td>
         `;
-        tbody.appendChild(tr);
+        itemsBody.appendChild(tr);
       });
 
-      totalText.textContent = "Totali: " + formatEur(total);
+      totalVal.textContent = total.toFixed(2);
     }
 
     function escapeHtml(str) {
@@ -180,54 +164,28 @@
         .replace(/"/g, "&quot;");
     }
 
-    function buildInvoiceText() {
-      const lines = ["FATURA - ARKA", "------------------------"];
-      let total = 0;
-
-      items.forEach((item) => {
-        const price = Number(item.price);
-        const qty = Number(item.qty);
-        const subtotal = price * qty;
-        total += subtotal;
-        lines.push(`${item.name} | ${qty} x ${price.toFixed(2)} € = ${subtotal.toFixed(2)} €`);
-      });
-
-      lines.push("------------------------");
-      lines.push(`TOTALI: ${total.toFixed(2)} €`);
-      return lines.join("\n");
-    }
-
-    function downloadTxt() {
-      const text = buildInvoiceText();
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "fatura_arka.txt";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    form.addEventListener("submit", (e) => {
+    addForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = nameInput.value.trim();
-      const price = parseFloat(priceInput.value);
-      const qty = parseInt(qtyInput.value, 10);
-      if (!name || Number.isNaN(price) || Number.isNaN(qty) || qty < 1) return;
+      const name = itemName.value.trim();
+      const price = parsePrice(itemPrice.value);
+      const qty = parseInt(itemQty.value, 10);
+
+      if (!name || Number.isNaN(price) || !Number.isFinite(qty) || qty < 1) {
+        statusText.textContent = "Plotësoni artikullin, çmimin dhe sasinë saktë.";
+        return;
+      }
 
       items.push({ name, price, qty });
       saveItems();
       render();
 
-      nameInput.value = "";
-      priceInput.value = "";
-      qtyInput.value = "1";
-      nameInput.focus();
+      itemName.value = "";
+      itemPrice.value = "";
+      itemQty.value = "1";
+      itemName.focus();
     });
 
-    tbody.addEventListener("click", (e) => {
+    itemsBody.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-idx]");
       if (!btn) return;
       const idx = Number(btn.dataset.idx);
@@ -242,8 +200,33 @@
       render();
     });
 
-    exportTxtBtn.addEventListener("click", downloadTxt);
+    exportBtn.addEventListener("click", () => {
+      const now = new Date().toLocaleString("sq-AL");
+      const lines = ["FATURA - ARKA", `Data: ${now}`, "----------------------------------------"];
+      let total = 0;
 
-    loadItems();
+      items.forEach((it, i) => {
+        const sub = it.price * it.qty;
+        total += sub;
+        lines.push(`${i + 1}. ${it.name} | ${it.qty} x ${it.price.toFixed(2)} € = ${sub.toFixed(2)} €`);
+      });
+
+      lines.push("----------------------------------------");
+      lines.push(`TOTALI: ${total.toFixed(2)} €`);
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "fatura_arka.txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      statusText.textContent = "Fatura .txt u gjenerua.";
+    });
+
     render();
-  </scrip
+  </script>
+</body>
+</html>
