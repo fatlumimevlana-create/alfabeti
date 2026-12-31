@@ -40,6 +40,7 @@
       font-weight: 600;
     }
     button.secondary { background: #334155; }
+    button.teal { background: #0f766e; }
     button.danger { background: #b91c1c; padding: 6px 10px; font-size: 13px; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th, td {
@@ -55,8 +56,25 @@
       flex-wrap: wrap;
       gap: 10px;
     }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .total { font-size: 20px; font-weight: 700; }
-    .status { font-size: 13px; color: #475569; margin-top: 6px; }
+    .status { font-size: 13px; color: #475569; margin-top: 8px; }
+    .preview {
+      display: none;
+      margin-top: 12px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 13px;
+      color: #0f172a;
+    }
     @media (max-width: 600px) {
       form { grid-template-columns: 1fr; }
     }
@@ -87,12 +105,15 @@
 
     <div class="footer">
       <div class="total">Totali: <span id="totalVal">0.00</span> €</div>
-      <div>
+      <div class="actions">
         <button id="exportBtn" class="secondary" type="button">Faturë .txt</button>
+        <button id="copyBtn" class="teal" type="button">Kopjo faturën</button>
+        <button id="shareBtn" type="button">Ndaj</button>
         <button id="clearBtn" class="danger" type="button">Pastro arkën</button>
       </div>
     </div>
     <div id="statusText" class="status">Ruajtja lokale: gati</div>
+    <pre id="invoicePreview" class="preview"></pre>
   </div>
 
   <script>
@@ -104,7 +125,10 @@
     const itemsBody = document.getElementById("itemsBody");
     const totalVal = document.getElementById("totalVal");
     const statusText = document.getElementById("statusText");
+    const invoicePreview = document.getElementById("invoicePreview");
     const exportBtn = document.getElementById("exportBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const shareBtn = document.getElementById("shareBtn");
     const clearBtn = document.getElementById("clearBtn");
 
     let items = loadItems();
@@ -135,6 +159,35 @@
       return Number.isFinite(num) && num >= 0 ? num : NaN;
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildInvoiceText() {
+      const now = new Date().toLocaleString("sq-AL");
+      const lines = ["FATURA - ARKA", `Data: ${now}`, "----------------------------------------"];
+      let total = 0;
+
+      items.forEach((it, i) => {
+        const sub = it.price * it.qty;
+        total += sub;
+        lines.push(`${i + 1}. ${it.name} | ${it.qty} x ${it.price.toFixed(2)} € = ${sub.toFixed(2)} €`);
+      });
+
+      lines.push("----------------------------------------");
+      lines.push(`TOTALI: ${total.toFixed(2)} €`);
+      return lines.join("\n");
+    }
+
+    function showPreview(text) {
+      invoicePreview.textContent = text;
+      invoicePreview.style.display = "block";
+    }
+
     function render() {
       itemsBody.innerHTML = "";
       let total = 0;
@@ -156,14 +209,6 @@
       totalVal.textContent = total.toFixed(2);
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     addForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const name = itemName.value.trim();
@@ -171,62 +216,4 @@
       const qty = parseInt(itemQty.value, 10);
 
       if (!name || Number.isNaN(price) || !Number.isFinite(qty) || qty < 1) {
-        statusText.textContent = "Plotësoni artikullin, çmimin dhe sasinë saktë.";
-        return;
-      }
-
-      items.push({ name, price, qty });
-      saveItems();
-      render();
-
-      itemName.value = "";
-      itemPrice.value = "";
-      itemQty.value = "1";
-      itemName.focus();
-    });
-
-    itemsBody.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-idx]");
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      items.splice(idx, 1);
-      saveItems();
-      render();
-    });
-
-    clearBtn.addEventListener("click", () => {
-      items = [];
-      saveItems();
-      render();
-    });
-
-    exportBtn.addEventListener("click", () => {
-      const now = new Date().toLocaleString("sq-AL");
-      const lines = ["FATURA - ARKA", `Data: ${now}`, "----------------------------------------"];
-      let total = 0;
-
-      items.forEach((it, i) => {
-        const sub = it.price * it.qty;
-        total += sub;
-        lines.push(`${i + 1}. ${it.name} | ${it.qty} x ${it.price.toFixed(2)} € = ${sub.toFixed(2)} €`);
-      });
-
-      lines.push("----------------------------------------");
-      lines.push(`TOTALI: ${total.toFixed(2)} €`);
-
-      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "fatura_arka.txt";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      statusText.textContent = "Fatura .txt u gjenerua.";
-    });
-
-    render();
-  </script>
-</body>
-</html>
+        statusText.textContent =
