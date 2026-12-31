@@ -5,79 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Arka (Offline)</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 780px;
-      margin: 24px auto;
-      padding: 0 14px;
-      background: #f6f7f9;
-      color: #1f2937;
-    }
-    .card {
-      background: #fff;
-      border-radius: 10px;
-      padding: 18px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-    }
+    body { font-family: Arial, sans-serif; max-width: 780px; margin: 24px auto; padding: 0 14px; background: #f6f7f9; color: #1f2937; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
     h1 { margin: 0 0 14px; font-size: 24px; }
-    form {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    input, button {
-      padding: 10px;
-      font-size: 15px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-    }
-    button {
-      background: #1d4ed8;
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-    }
+    form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; margin-bottom: 14px; }
+    input, button { padding: 10px; font-size: 15px; border-radius: 6px; border: 1px solid #cbd5e1; }
+    button { background: #1d4ed8; color: #fff; border: none; cursor: pointer; }
     button.secondary { background: #334155; }
     button.teal { background: #0f766e; }
-    button.danger { background: #b91c1c; padding: 6px 10px; font-size: 13px; }
+    button.danger { background: #b91c1c; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 14px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .total { font-size: 20px; font-weight: 700; }
-    .status { font-size: 13px; color: #475569; margin-top: 8px; }
-    .preview {
-      display: none;
-      margin-top: 12px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 12px;
-      white-space: pre-wrap;
-      font-family: monospace;
-      font-size: 13px;
-      color: #0f172a;
-    }
-    @media (max-width: 600px) {
-      form { grid-template-columns: 1fr; }
-    }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 6px; text-align: left; }
+    .total { font-size: 20px; font-weight: bold; margin-top: 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .status { margin-top: 10px; font-size: 13px; color: #475569; }
+    #invoicePreview { display: none; width: 100%; margin-top: 12px; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: monospace; }
+    @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -85,35 +28,29 @@
     <h1>Arka</h1>
     <form id="addForm">
       <input id="itemName" type="text" placeholder="Artikulli (p.sh. buke)" required />
-      <input id="itemPrice" type="text" inputmode="decimal" placeholder="Çmimi (€)" required />
+      <input id="itemPrice" type="text" inputmode="decimal" placeholder="Cmimi (EUR)" required />
       <input id="itemQty" type="number" min="1" step="1" value="1" required />
       <button type="submit">Shto</button>
     </form>
 
     <table>
       <thead>
-        <tr>
-          <th>Artikulli</th>
-          <th>Çmimi</th>
-          <th>Sasia</th>
-          <th>Nëntotali</th>
-          <th>Veprim</th>
-        </tr>
+        <tr><th>Artikulli</th><th>Cmimi</th><th>Sasia</th><th>Nentotali</th><th>Veprim</th></tr>
       </thead>
       <tbody id="itemsBody"></tbody>
     </table>
 
-    <div class="footer">
-      <div class="total">Totali: <span id="totalVal">0.00</span> €</div>
-      <div class="actions">
-        <button id="exportBtn" class="secondary" type="button">Faturë .txt</button>
-        <button id="copyBtn" class="teal" type="button">Kopjo faturën</button>
-        <button id="shareBtn" type="button">Ndaj</button>
-        <button id="clearBtn" class="danger" type="button">Pastro arkën</button>
-      </div>
+    <div class="total">Totali: <span id="grandTotal">0.00</span> EUR</div>
+
+    <div class="actions">
+      <button id="exportBtn" class="secondary" type="button">Fature .txt</button>
+      <button id="copyBtn" class="teal" type="button">Kopjo faturen</button>
+      <button id="shareBtn" type="button">Ndaj</button>
+      <button id="clearBtn" class="danger" type="button">Pastro arken</button>
     </div>
+
     <div id="statusText" class="status">Ruajtja lokale: gati</div>
-    <pre id="invoicePreview" class="preview"></pre>
+    <textarea id="invoicePreview" rows="8" readonly></textarea>
   </div>
 
   <script>
@@ -123,97 +60,152 @@
     const itemPrice = document.getElementById("itemPrice");
     const itemQty = document.getElementById("itemQty");
     const itemsBody = document.getElementById("itemsBody");
-    const totalVal = document.getElementById("totalVal");
+    const grandTotal = document.getElementById("grandTotal");
     const statusText = document.getElementById("statusText");
     const invoicePreview = document.getElementById("invoicePreview");
-    const exportBtn = document.getElementById("exportBtn");
-    const copyBtn = document.getElementById("copyBtn");
-    const shareBtn = document.getElementById("shareBtn");
-    const clearBtn = document.getElementById("clearBtn");
 
-    let items = loadItems();
+    function parsePrice(val) {
+      const cleaned = String(val || "").replace(",", ".").trim();
+      const num = Number(cleaned);
+      return Number.isFinite(num) && num >= 0 ? num : NaN;
+    }
 
     function loadItems() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
-      } catch (err) {
-        statusText.textContent = "Gabim gjatë leximit lokal.";
+      } catch (e) {
         return [];
       }
     }
 
+    let items = loadItems();
+
     function saveItems() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        statusText.textContent = "Ruajtja lokale aktive (offline).";
-      } catch (err) {
-        statusText.textContent = "Nuk u ruajt në localStorage.";
+        statusText.textContent = "Ruajtja lokale: u ruajt (" + items.length + " artikuj)";
+      } catch (e) {
+        statusText.textContent = "Ruajtja lokale: gabim";
       }
     }
 
-    function parsePrice(val) {
-      const normalized = String(val || "").replace(",", ".").trim();
-      const num = Number(normalized);
-      return Number.isFinite(num) && num >= 0 ? num : NaN;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     function buildInvoiceText() {
-      const now = new Date().toLocaleString("sq-AL");
-      const lines = ["FATURA - ARKA", `Data: ${now}`, "----------------------------------------"];
+      const lines = ["FATURA - ARKA", "Data: " + new Date().toLocaleString("sq-AL"), "------------------------"];
       let total = 0;
-
       items.forEach((it, i) => {
         const sub = it.price * it.qty;
         total += sub;
-        lines.push(`${i + 1}. ${it.name} | ${it.qty} x ${it.price.toFixed(2)} € = ${sub.toFixed(2)} €`);
+        lines.push((i + 1) + ". " + it.name + " | " + it.qty + " x " + it.price.toFixed(2) + " = " + sub.toFixed(2) + " EUR");
       });
-
-      lines.push("----------------------------------------");
-      lines.push(`TOTALI: ${total.toFixed(2)} €`);
+      lines.push("------------------------");
+      lines.push("TOTALI: " + total.toFixed(2) + " EUR");
       return lines.join("\n");
-    }
-
-    function showPreview(text) {
-      invoicePreview.textContent = text;
-      invoicePreview.style.display = "block";
     }
 
     function render() {
       itemsBody.innerHTML = "";
       let total = 0;
-
       items.forEach((it, idx) => {
         const sub = it.price * it.qty;
         total += sub;
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${escapeHtml(it.name)}</td>
-          <td>${it.price.toFixed(2)} €</td>
-          <td>${it.qty}</td>
-          <td>${sub.toFixed(2)} €</td>
-          <td><button class="danger" type="button" data-idx="${idx}">Fshi</button></td>
-        `;
+        tr.innerHTML =
+          "<td>" + escapeHtml(it.name) + "</td>" +
+          "<td>" + it.price.toFixed(2) + "</td>" +
+          "<td>" + it.qty + "</td>" +
+          "<td>" + sub.toFixed(2) + "</td>" +
+          "<td><button type='button' data-del='" + idx + "'>X</button></td>";
         itemsBody.appendChild(tr);
       });
-
-      totalVal.textContent = total.toFixed(2);
+      grandTotal.textContent = total.toFixed(2);
     }
 
-    addForm.addEventListener("submit", (e) => {
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    addForm.addEventListener("submit", function (e) {
       e.preventDefault();
       const name = itemName.value.trim();
       const price = parsePrice(itemPrice.value);
       const qty = parseInt(itemQty.value, 10);
-
       if (!name || Number.isNaN(price) || !Number.isFinite(qty) || qty < 1) {
-        statusText.textContent =
+        statusText.textContent = "Plotesoni artikullin, cmimin dhe sasinë.";
+        return;
+      }
+      items.push({ name, price, qty });
+      saveItems();
+      render();
+      itemName.value = "";
+      itemPrice.value = "";
+      itemQty.value = "1";
+      itemName.focus();
+    });
+
+    itemsBody.addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-del]");
+      if (!btn) return;
+      const idx = Number(btn.getAttribute("data-del"));
+      items.splice(idx, 1);
+      saveItems();
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", function () {
+      const text = buildInvoiceText();
+      invoicePreview.value = text;
+      invoicePreview.style.display = "block";
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "fatura_arka.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      statusText.textContent = "Fatura .txt u gjenerua.";
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async function () {
+      const text = buildInvoiceText();
+      invoicePreview.value = text;
+      invoicePreview.style.display = "block";
+      try {
+        await navigator.clipboard.writeText(text);
+        statusText.textContent = "Fatura u kopjua.";
+      } catch (e) {
+        invoicePreview.select();
+        document.execCommand("copy");
+        statusText.textContent = "Fatura u zgjodh per kopjim.";
+      }
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async function () {
+      const text = buildInvoiceText();
+      invoicePreview.value = text;
+      invoicePreview.style.display = "block";
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Fatura - Arka", text });
+          statusText.textContent = "Fatura u nda.";
+        } catch (e) {
+          statusText.textContent = "Ndarja u anulua.";
+        }
+      } else {
+        statusText.textContent = "Ndaja nuk mbeshtetet ne kete shfletues; perdorni Kopjo.";
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", function () {
+      items = [];
+      saveItems();
+      render();
+      invoicePreview.style.display = "none";
+      statusText.textContent = "Arka u pastro.";
+    });
+
+    render();
+  </script>
+</body>
+</html>
